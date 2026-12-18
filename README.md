@@ -1,4 +1,12 @@
 # Sistem-Tertanam-Final-Project
+## Identitas Kelompok
+- **Mata Kuliah / Kelas:** Ssitem Tertanam — Kelas A
+- **Dosen Pengampu:** Dr. Muhtadin
+
+| No | Nama Lengkap | NRP |
+| :---: | :--- | :--- |
+| 1 | Reidita Eirene Anastasia Katampuge | 5024241001 |
+| 2 | Aisyah Nuurii W. | 5024241008 |
 # Node Sensor Hemat Energi — Alternatif C (Pengukur Jarak HC-SR04)
 
 Repositori ini berisi kode program dan dokumentasi **Tugas Final: Node Sensor Hemat Energi (Alternatif C)** berbasis **ESP32** dan sensor ultrasonik **HC-SR04** untuk pengukuran jarak menggunakan kombinasi mode **Deep-Sleep** dan **Light-Sleep**.
