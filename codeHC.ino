@@ -2,12 +2,12 @@
 #include "esp_sleep.h"
 #include "driver/gpio.h"
 
-
+// Definisi Pin
 const uint8_t PIN_TRIG = 5;
 const uint8_t PIN_ECHO = 18;
 const uint8_t PIN_PWR  = 19;
 
-
+// Pengaturan Waktu & Sampel
 const uint64_t WAKTU_DEEP_SLEEP_DETIK = 120ULL;
 const uint64_t WAKTU_LIGHT_SLEEP_MS   = 60ULL;
 const int      JUMLAH_SAMPEL          = 5;
@@ -33,6 +33,34 @@ void setup() {
 
   hitungSiklus++;
   Serial.printf("\n=== Siklus #%lu (Bangun dari Deep-Sleep) ===\n", hitungSiklus);
+
+  // 1. Konfigurasi pin & lepas hold SEGERA setelah bangun
+  gpio_hold_dis((gpio_num_t)PIN_PWR);
+  gpio_hold_dis((gpio_num_t)PIN_TRIG);
+  gpio_deep_sleep_hold_dis();
+
+  pinMode(PIN_PWR, OUTPUT);
+  pinMode(PIN_TRIG, OUTPUT);
+  pinMode(PIN_ECHO, INPUT);
+
+  digitalWrite(PIN_TRIG, LOW);
+  digitalWrite(PIN_PWR, HIGH);
+  delay(800);
+
+  // 2. Pengukuran multi-sampel
+  float totalJarak = 0.0;
+  int sampelValid = 0;
+
+  for (int i = 1; i <= JUMLAH_SAMPEL; i++) {
+    float jarak = bacaJarakCm();
+    if (jarak > 0) {
+      Serial.printf("  Ping %d: %.1f cm\n", i, jarak);
+      totalJarak += jarak;
+      sampelValid++;
+    } else {
+      Serial.printf("  Ping %d: tidak ada echo\n", i);
+    }
+  }
 }
 
 void loop() {
