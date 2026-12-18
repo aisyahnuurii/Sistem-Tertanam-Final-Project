@@ -2,12 +2,12 @@
 #include "esp_sleep.h"
 #include "driver/gpio.h"
 
-
+// Definisi Pin
 const uint8_t PIN_TRIG = 5;
 const uint8_t PIN_ECHO = 18;
 const uint8_t PIN_PWR  = 19;
 
-
+// Pengaturan Waktu & Sampel
 const uint64_t WAKTU_DEEP_SLEEP_DETIK = 120ULL;
 const uint64_t WAKTU_LIGHT_SLEEP_MS   = 60ULL;
 const int      JUMLAH_SAMPEL          = 5;
@@ -71,6 +71,30 @@ void setup() {
       delay(5); // Beri jeda tipis setelah bangun dari light-sleep
     }
   }
+
+  // 3. Tampilkan hasil rata-rata
+  if (sampelValid > 0) {
+    float rataJarak = totalJarak / sampelValid;
+    Serial.printf(">> Rata-rata Jarak: %.1f cm (%d/%d valid)\n", rataJarak, sampelValid, JUMLAH_SAMPEL);
+  } else {
+    Serial.println(">> Gagal: semua ping tidak ada echo.");
+  }
+
+  // 4. Matikan sensor sebelum deep-sleep
+  digitalWrite(PIN_TRIG, LOW);
+  digitalWrite(PIN_PWR, LOW);
+  delay(10);
+
+  gpio_hold_en((gpio_num_t)PIN_PWR);
+  gpio_hold_en((gpio_num_t)PIN_TRIG);
+  gpio_deep_sleep_hold_en();
+
+  // 5. Masuk DEEP-SLEEP selama 2 menit
+  Serial.printf("Masuk Deep-Sleep selama %llu detik...\n", WAKTU_DEEP_SLEEP_DETIK);
+  Serial.flush();
+
+  esp_sleep_enable_timer_wakeup(WAKTU_DEEP_SLEEP_DETIK * 1000000ULL);
+  esp_deep_sleep_start();
 }
 
 void loop() {
