@@ -2,12 +2,12 @@
 #include "esp_sleep.h"
 #include "driver/gpio.h"
 
-// Definisi Pin
+
 const uint8_t PIN_TRIG = 5;
 const uint8_t PIN_ECHO = 18;
 const uint8_t PIN_PWR  = 19;
 
-// Pengaturan Waktu & Sampel
+
 const uint64_t WAKTU_DEEP_SLEEP_DETIK = 120ULL;
 const uint64_t WAKTU_LIGHT_SLEEP_MS   = 60ULL;
 const int      JUMLAH_SAMPEL          = 5;
@@ -47,7 +47,7 @@ void setup() {
   digitalWrite(PIN_PWR, HIGH);
   delay(800);
 
-  // 2. Pengukuran multi-sampel
+  // 2. Pengukuran multi-sampel dengan LIGHT-SLEEP ±60 ms antar-ping
   float totalJarak = 0.0;
   int sampelValid = 0;
 
@@ -59,6 +59,16 @@ void setup() {
       sampelValid++;
     } else {
       Serial.printf("  Ping %d: tidak ada echo\n", i);
+    }
+
+    if (i < JUMLAH_SAMPEL) {
+      Serial.flush();
+      // Pastikan PIN_PWR tetap HIGH saat light-sleep
+      gpio_hold_en((gpio_num_t)PIN_PWR);
+      esp_sleep_enable_timer_wakeup(WAKTU_LIGHT_SLEEP_MS * 1000ULL);
+      esp_light_sleep_start();
+      gpio_hold_dis((gpio_num_t)PIN_PWR);
+      delay(5); // Beri jeda tipis setelah bangun dari light-sleep
     }
   }
 }
